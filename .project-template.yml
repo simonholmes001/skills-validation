@@ -1,0 +1,16 @@
+template:
+  name: project-template
+  version: 0.1.0
+project:
+  name: "Skills Validation"
+  repo: "skills-validation"
+  github_owner: "simonholmes001"
+  github_owner_id: ""
+  github_repo_id: ""
+  github_ref: "refs/heads/main"
+  github_project_number: ""
+  env_prefix: "SKILLS_VALIDATION"
+  azure_location: "francecentral"
+profile: "repo-only"
+modules:
+  []
