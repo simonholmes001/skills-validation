@@ -15,7 +15,7 @@ test('exactly the five standard required checks are configured', () => {
   ]);
 });
 
-function run(existing, env = { REPO_ADMIN_TOKEN: 'fake', GITHUB_REPOSITORY: 'test/test' }, tamper=false) {
+function run(existing, env = { REPO_ADMIN_TOKEN: 'fake', GITHUB_REPOSITORY: 'test/test' }, tamper=false, secondPage=false) {
   const temp = mkdtempSync(path.join(os.tmpdir(), 'switchboard-ruleset-'));
   try {
     const loader = path.join(temp, 'fake.mjs');
@@ -28,6 +28,7 @@ function run(existing, env = { REPO_ADMIN_TOKEN: 'fake', GITHUB_REPOSITORY: 'tes
           console.log('SAVED=' + options.method + ' ' + options.body);
           stored=JSON.parse(options.body);return Response.json({id:7});
         }
+        if (${secondPage} && url.includes('?') && !url.includes('page=2')) return Response.json(Array.from({length:100},(_,id)=>({id:id+100,name:'Other '+id})));
         if (url.includes('?')) return Response.json(existing ? [{ id: 7, name: 'Skills Validation required checks' }] : []);
         return Response.json(${tamper} ? {...stored,enforcement:'disabled'} : stored);
       };
@@ -85,3 +86,9 @@ test('existing bypass actors require owner review instead of silent preservation
 });
 
 test('ruleset readback must confirm active enforcement',()=>{const r=run(null,undefined,true);assert.notEqual(r.status,0);});
+
+test('existing ruleset on page two is updated instead of duplicated',()=>{
+ const result=run({bypass_actors:[],rules:[]},undefined,false,true);
+ assert.equal(result.status,0,result.stderr);
+ assert.equal(result.method,'PUT');
+});

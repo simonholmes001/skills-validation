@@ -10,13 +10,13 @@ import { nextVersion, parseChangeset, releaseNotes } from './release-plan.mjs';
 const SCRIPT = fileURLToPath(new URL('./release-plan.mjs', import.meta.url));
 
 test('changeset front matter gives the bump and the body gives the note', () => {
-  assert.deepEqual(parseChangeset('---\n"switchboard": minor\n---\n\nShow sub-agents.\n'), { bump: 'minor', note: 'Show sub-agents.' });
+  assert.deepEqual(parseChangeset('---\n"skills-validation": minor\n---\n\nShow sub-agents.\n'), { bump: 'minor', note: 'Show sub-agents.' });
 });
 
 test('a changeset without a valid bump is rejected', () => {
-  assert.throws(() => parseChangeset('---\n"switchboard": huge\n---\nNote.\n'), /bump/);
+  assert.throws(() => parseChangeset('---\n"skills-validation": huge\n---\nNote.\n'), /bump/);
   assert.throws(() => parseChangeset('No front matter.'), /front matter/);
-  assert.throws(() => parseChangeset('---\n"switchboard": patch\n---\n   \n'), /empty/);
+  assert.throws(() => parseChangeset('---\n"skills-validation": patch\n---\n   \n'), /empty/);
 });
 
 test('the largest bump wins and resets lower parts', () => {
@@ -53,12 +53,13 @@ function repo() {
 }
 
 function addChangeset(dir, name, bump, note) {
-  writeFileSync(path.join(dir, '.changeset', `${name}.md`), `---\n"switchboard": ${bump}\n---\n${note}\n`);
+  writeFileSync(path.join(dir, '.changeset', `${name}.md`), `---\n"skills-validation": ${bump}\n---\n${note}\n`);
   git(dir, 'add', '.');
   git(dir, 'commit', '-q', '-m', name);
 }
 
-function plan(dir, expectedSha = git(dir, 'rev-parse', 'HEAD')) {
+function plan(dir, expectedSha = git(dir, 'rev-parse', 'HEAD'), mainSha = git(dir, 'rev-parse', 'HEAD')) {
+  git(dir, 'update-ref', 'refs/remotes/origin/main', mainSha);
   const result = spawnSync(process.execPath, [SCRIPT, expectedSha], { cwd: dir, encoding: 'utf8' });
   return { status: result.status, stderr: result.stderr, plan: result.status === 0 ? JSON.parse(result.stdout) : null };
 }
@@ -154,4 +155,20 @@ test('a pre-existing tag without release notes cannot create an empty release',(
     assert.equal(result.status,1);
     assert.match(result.stderr,/release notes/);
   }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test('stale validation does not release after main advances',()=>{
+ const dir=repo();
+ try {
+  addChangeset(dir,'old','patch','Older change.');
+  const old=git(dir,'rev-parse','HEAD');
+  addChangeset(dir,'new','patch','Newer change.');
+  const latest=git(dir,'rev-parse','HEAD');
+  git(dir,'checkout','--detach',old);
+  assert.deepEqual(plan(dir,old,latest).plan,{release:false,reason:'stale validation; no release'});
+ } finally {rmSync(dir,{recursive:true,force:true});}
+});
+test('changesets reject unknown packages and multiple entries',()=>{
+ for(const front of ['"other": patch','"skills-validation": patch\n"other": major','"skills-validation": patch\n"skills-validation": minor'])
+  assert.throws(()=>parseChangeset('---\n'+front+'\n---\nNote.'),/package/);
 });

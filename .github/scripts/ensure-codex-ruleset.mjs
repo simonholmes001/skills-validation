@@ -11,7 +11,13 @@ async function request(path,method='GET',body){
  if(!response.ok)throw Error(`Ruleset request failed: HTTP ${response.status}`);
  return response.json();
 }
-const existing=(await request('/rulesets?per_page=100')).find(r=>r.name===name);
+let existing;
+for(let page=1; ; page++){
+ const entries=await request('/rulesets?per_page=100&page='+page);
+ if(!Array.isArray(entries))throw Error('Invalid ruleset list.');
+ existing=entries.find(r=>r.name===name);
+ if(existing||entries.length<100)break;
+}
 const detail=existing?await request(`/rulesets/${existing.id}`):null;
 if(detail?.bypass_actors?.length)throw Error('Existing bypass actors require owner review; no changes made.');
 // Preserve unrelated rules and existing restrictions; add no bypass actors.

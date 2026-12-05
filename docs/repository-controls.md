@@ -2,7 +2,7 @@
 
 ## Current scope
 
-PR #1 is merged at a12ad6f24cca9c84d68516d2b13afd6cd85d25e3. This second change is local preparation only. It has not been pushed, opened as a PR, merged or applied to GitHub settings. No model evaluation, live deployment, manual pipeline run or release is performed by preparing these files.
+PR #1 is merged at a12ad6f24cca9c84d68516d2b13afd6cd85d25e3. This second change is proposed in PR #2 and is not merged. The repository has an active Actions event policy allowing `pull_request_target` only for `.github/workflows/codex-pr-review.yaml`. The review runs on opening, reopening, ready-for-review and every push to a non-draft PR. Main protection still requires activation after merge; no model benchmark or application deployment has run.
 
 ## Check matrix
 
@@ -40,7 +40,7 @@ Run sh scripts/security.sh for full-history and staged secret scans, action pins
 
 A CI or Security Audit completion triggers a validation lookup for that exact main push SHA. Both latest runs must have completed successfully. A pending/failed/missing run produces no release; the other completion can recheck later. Lookup errors fail visibly. PR runs cannot authorise release.
 
-Pending changeset notes determine the version and release body. The workflow tags only the validated SHA and publishes notes grouped by major/minor/patch. A retry after tagging reuses the same tag and notes; tags without notes are rejected. No application deployment or signing is configured. Merging this workflow would enable automatic GitHub Releases after main validation, so that consequence is part of the future merge approval.
+Before planning and again before publication, the workflow fetches `origin/main`; stale validated commits are skipped successfully. Changesets must contain exactly the `"skills-validation"` package entry. Pending changeset notes determine the version and release body. The workflow tags only the validated SHA and publishes notes grouped by major/minor/patch. A retry after tagging reuses the same tag and notes; tags without notes are rejected. No application deployment or signing is configured. Merging this workflow would enable automatic GitHub Releases after main validation, so that consequence is part of the future merge approval.
 
 ## Intentionally flawed fixtures
 

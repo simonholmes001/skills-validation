@@ -39,6 +39,7 @@ jobs:
         env:
           VALIDATED_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
+          git fetch origin main:refs/remotes/origin/main
           node .github/scripts/release-plan.mjs "$VALIDATED_SHA" > "$RUNNER_TEMP/plan.json"
           cat "$RUNNER_TEMP/plan.json"
       - name: Tag the validated commit and publish the release notes
@@ -47,8 +48,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VALIDATED_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
+          git fetch origin main:refs/remotes/origin/main
+          node .github/scripts/release-plan.mjs "$VALIDATED_SHA" > "$RUNNER_TEMP/plan.json"
           plan="$RUNNER_TEMP/plan.json"
-          if [ "$(jq -r .release "$plan")" != true ]; then echo "No pending changesets; nothing to release."; exit 0; fi
+          if [ "$(jq -r .release "$plan")" != true ]; then jq -r .reason "$plan"; exit 0; fi
           tag="$(jq -r .tag "$plan")"
           jq -r .notes "$plan" > "$RUNNER_TEMP/notes.md"
           if [ "$(jq -r .tagExists "$plan")" != true ]; then

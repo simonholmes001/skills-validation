@@ -13,6 +13,9 @@ const TAG = /^v(\d+)\.(\d+)\.(\d+)$/;
 export function parseChangeset(text) {
   const match = /^---\s*\n([\s\S]*?)\n---\s*\n?([\s\S]*)$/.exec(text);
   if (!match) throw new Error('changeset has no front matter');
+  const entries = match[1].trim().split(/\r?\n/);
+  if (entries.length !== 1 || !/^"skills-validation":/.test(entries[0]))
+    throw new Error('changeset must contain exactly the "skills-validation" package');
   const bump = /:\s*(\w+)\s*$/m.exec(match[1])?.[1];
   if (!BUMPS.includes(bump)) throw new Error(`changeset bump must be one of ${BUMPS.join(', ')}`);
   const note = match[2].trim();
@@ -61,6 +64,9 @@ function changesetsBetween(base, head) {
 export function plan(expectedSha) {
   const head = git('rev-parse', 'HEAD');
   if (head !== expectedSha) throw new Error(`checkout ${head} does not match the validated commit ${expectedSha}`);
+
+  if (git('rev-parse', 'refs/remotes/origin/main') !== expectedSha)
+    return { release: false, reason: 'stale validation; no release' };
 
   // Retry: this commit already carries a release tag, so republish that release.
   const ownTag = versionTags(['--points-at', head]).sort(compareTags).at(-1);
