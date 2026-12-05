@@ -25,6 +25,7 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
           fetch-tags: true
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
@@ -48,6 +49,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VALIDATED_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
+          gh auth setup-git --hostname github.com
           git fetch origin main:refs/remotes/origin/main
           node .github/scripts/release-plan.mjs "$VALIDATED_SHA" > "$RUNNER_TEMP/plan.json"
           node .github/scripts/release-publish.mjs "$VALIDATED_SHA" "$RUNNER_TEMP/plan.json"

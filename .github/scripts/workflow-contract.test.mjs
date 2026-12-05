@@ -21,3 +21,10 @@ test('security scans and SARIF gate are inside the required job',()=>{
   for(const command of ['sh scripts/security.sh secrets','sh scripts/security.sh workflows','sh scripts/security.sh dependencies','node .github/scripts/check-security-results.mjs','node .github/scripts/require-jobs.mjs'])assert.ok(gate.includes(command),command);
   assert.match(gate,/needs: \[codeql\]/);
 });
+test('release planning has no persisted Git credentials; publication configures authentication',()=>{
+ const release=read('release.yml');
+ const boundary=release.indexOf('      - name: Tag the validated commit');
+ assert.match(release.slice(0,boundary),/persist-credentials: false/);
+ assert.doesNotMatch(release.slice(0,boundary),/gh auth setup-git/);
+ assert.match(release.slice(boundary),/gh auth setup-git --hostname github.com/);
+});
