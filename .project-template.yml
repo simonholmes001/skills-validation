@@ -4,7 +4,7 @@ template:
 project:
   name: "Skills Validation"
   repo: "skills-validation"
-  github_owner: "simonholmes001"
+  github_owner: "tinyrobotcompany"
   github_owner_id: ""
   github_repo_id: ""
   github_ref: "refs/heads/main"
