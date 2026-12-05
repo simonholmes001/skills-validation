@@ -18,6 +18,13 @@ if [ "${1:-}" = "--staged" ]; then
 fi
 cd "$(dirname "$0")/.."
 for name in $(git rev-parse --local-env-vars); do unset "$name"; done
+# Replace each guard with its tested component validation when scaffolding it.
+for component in backend frontend functions firmware ios; do
+  if [ -d "$component" ]; then
+    echo "No validation is configured for $component; add its tests and coverage gate before committing it." >&2
+    exit 1
+  fi
+done
 mkdir -p .artifacts/tmp
 TMPDIR="$(pwd)/.artifacts/tmp"
 export TMPDIR

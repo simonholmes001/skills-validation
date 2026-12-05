@@ -26,6 +26,11 @@ git -C "$fixture" add .github/scripts/check.test.mjs
 if git -C "$fixture" commit -qm 'test: empty' >/dev/null 2>&1; then echo 'Zero tests passed'; exit 1; fi
 printf "import test from 'node:test'; test('ok',()=>{});\n" > "$fixture/.github/scripts/check.test.mjs"
 git -C "$fixture" add .github/scripts/check.test.mjs
+# New components cannot silently bypass validation before their test gates exist.
+mkdir -p "$fixture/backend"
+printf 'placeholder\n' > "$fixture/backend/pending.txt"
+git -C "$fixture" add backend
+if git -C "$fixture" commit -qm 'test: unconfigured backend' >/dev/null 2>&1; then echo 'Unconfigured backend bypassed validation'; exit 1; fi
 # No commit is needed to restore the prior staged snapshot.
 git -C "$fixture" worktree add -q .worktrees/linked -b feature/linked
 [ "$(git -C "$fixture/.worktrees/linked" config core.hooksPath)" = .githooks ]
