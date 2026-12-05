@@ -51,3 +51,7 @@ The fixture specification and exact CodeQL finding-adjudication mechanism remain
 ## Evidence limitations
 
 Local tests mock GitHub and OpenAI calls; they spend no model tokens and make no ruleset mutations. Hosted CodeQL, latest-head Codex review, observed check count, live enforcement and publication remain unverified until their respective approvals and executions. Reference provenance is retained in README.
+
+### Trusted security gate bootstrap
+
+See [the approved trust-boundary decision](adr/0001-trusted-security-gate.md) for the initial bootstrap and activation limits. Security Audit now uses `pull_request_target`: its workflow and checkers come from approved base code, while candidate files are scanned as data. This new gate cannot validate PR #2 before its workflow exists on main. Local tampering regressions establish implementation evidence; a subsequent hosted run is still required. The existing Codex event policy does not enable Security Audit: add its separately scoped event policy before relying on hosted enforcement. Ruleset main-push automation remains as explicitly approved; supplying `REPO_ADMIN_TOKEN` requires the separate activation checkpoint.

@@ -25,3 +25,7 @@ Expected fixture defects need approved scope and containment evidence; tooling r
 Template: project-template ded9fcfb24cbe0bb741c2aed71d9a42bb1ffd0af. Review/control scripts: Switchboard 05c4af6d3b62058d0da2df1fc14a37e8395f47dd. Thin hook: Waveform_One 86de63a88e97675c2aab3d36ce2160cd8f73ac06. Voxa 26d57c26905d55dcfd33fe89179edff024f76c92 was inspected for CI/security patterns.
 
 Adaptations use Node 22, enforce staged validation and 80% line coverage, reject empty test suites and scanner errors, verify saved rulesets, and wait for both main validations before release. Local regression tests accompany these changes. Repository ownership is tinyrobotcompany/skills-validation.
+
+### Trusted security gate bootstrap
+
+See [the approved trust-boundary decision](docs/adr/0001-trusted-security-gate.md) for the initial bootstrap and activation limits. Security Audit now uses `pull_request_target`: its workflow and checkers come from approved base code, while candidate files are scanned as data. This new gate cannot validate PR #2 before its workflow exists on main. Local tampering regressions establish implementation evidence; a subsequent hosted run is still required. The existing Codex event policy does not enable Security Audit: add its separately scoped event policy before relying on hosted enforcement. Ruleset main-push automation remains as explicitly approved; supplying `REPO_ADMIN_TOKEN` requires the separate activation checkpoint.
